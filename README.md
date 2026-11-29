@@ -1,5 +1,7 @@
 # minidns — a DNS resolver from scratch
 
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/Fhionnghaile/dns-resolver/badge)](https://securityscorecards.dev/viewer/?uri=github.com/Fhionnghaile/dns-resolver)
+
 <!-- at-a-glance -->
 > **A recursive DNS resolver built from scratch — wire format up, no library shortcuts.**  
 > **Result:** 17 tests; parses and builds real DNS packets and resolves recursively.  
