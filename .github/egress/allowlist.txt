@@ -1,0 +1,40 @@
+# Hosts this repository's CI may contact. One per line; "*.example.com" also matches example.com.
+# Start in report mode (EGRESS_ENFORCE unset), read the job summaries for a couple of weeks, adjust
+# this list, then set EGRESS_ENFORCE: "1" in the workflow.
+# GitHub and Actions
+github.com
+*.github.com
+*.githubusercontent.com
+*.githubassets.com
+*.actions.githubusercontent.com
+*.blob.core.windows.net
+# Ubuntu packages on the runner
+*.ubuntu.com
+*.archive.ubuntu.com
+packages.microsoft.com
+*.launchpadcontent.net
+# Package registries used across the portfolio
+pypi.org
+files.pythonhosted.org
+proxy.golang.org
+sum.golang.org
+storage.googleapis.com
+registry.npmjs.org
+repo.maven.apache.org
+repo1.maven.org
+packagist.org
+repo.packagist.org
+api.github.com
+codeload.github.com
+# Container images
+registry-1.docker.io
+auth.docker.io
+production.cloudflare.docker.com
+*.docker.io
+ghcr.io
+*.ghcr.io
+pkg-containers.githubusercontent.com
+# OpenSSF Scorecard and Sigstore (used by the scorecard and attestation workflows)
+api.securityscorecards.dev
+api.scorecard.dev
+*.sigstore.dev
