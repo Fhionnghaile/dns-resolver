@@ -1,19 +1,20 @@
 name: Release
-# On a version tag: a source archive, an SPDX software bill of materials (SBOM) for it,
-# and signed attestations (build provenance + SBOM) anyone can verify with
+# On a version tag: a source archive, an SPDX software bill of materials (SBOM) for it, and signed
+# attestations (build provenance + SBOM) anyone can verify with
 #   gh attestation verify <archive> --repo Fhionnghaile/dns-resolver
+# Split into two jobs (TT-01 after-action, 28 Nov 2026): third-party code runs only in the build job,
+# whose token is read-only. The publish job, which holds write and signing rights, runs GitHub's own
+# actions and the gh CLI only.
 on:
   push:
     tags: ["v*"]
 permissions:
   contents: read
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      id-token: write
-      attestations: write
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -27,6 +28,26 @@ jobs:
           format: spdx-json
           output-file: dns-resolver-${{ github.ref_name }}.spdx.json
           upload-artifact: false
+      - name: Hand the files to the publish job
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-files
+          path: |
+            dns-resolver-${{ github.ref_name }}.tar.gz
+            dns-resolver-${{ github.ref_name }}.spdx.json
+          if-no-files-found: error
+          retention-days: 1
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-files
       - name: Attest build provenance
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
@@ -36,10 +57,9 @@ jobs:
         with:
           subject-path: dns-resolver-${{ github.ref_name }}.tar.gz
           sbom-path: dns-resolver-${{ github.ref_name }}.spdx.json
-      - name: Publish release
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
-        with:
-          files: |
-            dns-resolver-${{ github.ref_name }}.tar.gz
-            dns-resolver-${{ github.ref_name }}.spdx.json
-          generate_release_notes: true
+      - name: Publish release (gh CLI, no third-party action)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "${{ github.ref_name }}" --repo "${{ github.repository }}" --verify-tag --generate-notes
+          "dns-resolver-${{ github.ref_name }}.tar.gz" "dns-resolver-${{ github.ref_name }}.spdx.json"
