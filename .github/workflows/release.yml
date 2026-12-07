@@ -49,6 +49,7 @@ jobs:
         with:
           name: release-files
       - name: Attest build provenance
+        id: prov
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
           subject-path: dns-resolver-${{ github.ref_name }}.tar.gz
@@ -57,9 +58,11 @@ jobs:
         with:
           subject-path: dns-resolver-${{ github.ref_name }}.tar.gz
           sbom-path: dns-resolver-${{ github.ref_name }}.spdx.json
+      - name: Keep the provenance bundle as a release file (lets anyone verify offline; read by OpenSSF Scorecard)
+        run: cp "${{ steps.prov.outputs.bundle-path }}" "dns-resolver-${{ github.ref_name }}.intoto.jsonl"
       - name: Publish release (gh CLI, no third-party action)
         env:
           GH_TOKEN: ${{ github.token }}
         run: >
           gh release create "${{ github.ref_name }}" --repo "${{ github.repository }}" --verify-tag --generate-notes
-          "dns-resolver-${{ github.ref_name }}.tar.gz" "dns-resolver-${{ github.ref_name }}.spdx.json"
+          "dns-resolver-${{ github.ref_name }}.tar.gz" "dns-resolver-${{ github.ref_name }}.spdx.json" "dns-resolver-${{ github.ref_name }}.intoto.jsonl"
